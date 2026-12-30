@@ -30,6 +30,7 @@ from sarvam_service import (
     VOICE_CATALOG,
     SarvamAPIError,
     SarvamService,
+    get_speakers_for_gender,
 )
 
 st.set_page_config(
@@ -379,16 +380,23 @@ with tab_dub:
             key="dub_bg_vol",
         )
 
+        dub_voice_type = st.radio(
+            "Select Voice Type",
+            options=["Female Voice", "Male Voice"],
+            index=0,
+            horizontal=True,
+            key="dub_voice_type",
+        )
         dub_voices: dict[str, str] = {}
         if dub_languages:
             with st.expander("Voice selection per language", expanded=True):
                 for lang in dub_languages:
                     code = LANGUAGES[lang]
-                    options = VOICE_CATALOG.get(code, ["simran_en_customer"])
+                    options = get_speakers_for_gender(code, dub_voice_type)
                     dub_voices[lang] = st.selectbox(
                         f"{lang} ({code})",
                         options=options,
-                        key=f"dub_voice_{code}",
+                        key=f"dub_voice_{code}_{dub_voice_type}",
                     )
         st.markdown("</div>", unsafe_allow_html=True)
 
@@ -445,7 +453,7 @@ with tab_dub:
 
                 for lang in dub_languages:
                     lang_code = LANGUAGES[lang]
-                    speaker = dub_voices.get(lang, VOICE_CATALOG[lang_code][0])
+                    speaker = dub_voices.get(lang) or get_speakers_for_gender(lang_code, dub_voice_type)[0]
                     lang_dir = session_dir / f"dub_{lang_code.replace('-', '_')}"
                     lang_dir.mkdir(parents=True, exist_ok=True)
                     fitted_segments: list[tuple[float, Path]] = []
@@ -478,7 +486,10 @@ with tab_dub:
 
                         progress.progress(
                             min(done_steps / max(total_steps, 1), 0.99),
-                            text=f"[{lang}] Segment {seg_idx}/{len(edited_segments)}: translating & synthesizing...",
+                            text=(
+                                f"[{lang}] {dub_voice_type} ({speaker}) · "
+                                f"Segment {seg_idx}/{len(edited_segments)}: translating & synthesizing..."
+                            ),
                         )
                         translated = ""
                         try:

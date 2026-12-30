@@ -45,8 +45,8 @@ LANGUAGES: dict[str, str] = {
     "Odia": "od-IN",
 }
 
-# Language-compatible Bulbul v4 Flash persona voice IDs.
-# Users can also pick shared expressive personas that support multilingual delivery.
+# Language-compatible Bulbul v4 Flash persona voice IDs grouped by gender.
+# Default speakers are selected from the official Bulbul v4 Flash catalog.
 VOICE_CATALOG: dict[str, list[str]] = {
     "en-IN": ["simran_en_customer", "shubh_enhi_ads"],
     "hi-IN": ["shubh_enhi_ads", "ishita_hi_devotional", "simran_en_customer"],
@@ -60,6 +60,41 @@ VOICE_CATALOG: dict[str, list[str]] = {
     "pa-IN": ["simran_en_customer", "shubh_enhi_ads"],
     "od-IN": ["simran_en_customer", "shubh_enhi_ads"],
 }
+
+VOICE_BY_GENDER: dict[str, dict[str, list[str]]] = {
+    "Female Voice": {
+        "en-IN": ["simran_en_customer"],
+        "hi-IN": ["ishita_hi_devotional", "simran_en_customer"],
+        "kn-IN": ["simran_en_customer"],
+        "ta-IN": ["simran_en_customer"],
+        "te-IN": ["simran_en_customer"],
+        "ml-IN": ["simran_en_customer"],
+        "bn-IN": ["simran_en_customer"],
+        "mr-IN": ["simran_en_customer"],
+        "gu-IN": ["simran_en_customer"],
+        "pa-IN": ["simran_en_customer"],
+        "od-IN": ["simran_en_customer"],
+    },
+    "Male Voice": {
+        "en-IN": ["shubh_enhi_ads"],
+        "hi-IN": ["shubh_enhi_ads"],
+        "kn-IN": ["shubh_enhi_ads"],
+        "ta-IN": ["shubh_enhi_ads"],
+        "te-IN": ["shubh_enhi_ads"],
+        "ml-IN": ["sreejith_ml_customer"],
+        "bn-IN": ["shubh_enhi_ads"],
+        "mr-IN": ["shubh_enhi_ads"],
+        "gu-IN": ["shubh_enhi_ads"],
+        "pa-IN": ["shubh_enhi_ads"],
+        "od-IN": ["shubh_enhi_ads"],
+    },
+}
+
+
+def get_speakers_for_gender(language_code: str, voice_type: str) -> list[str]:
+    """Return valid Bulbul v4 Flash speaker IDs for a language and gender selection."""
+    gender_map = VOICE_BY_GENDER.get(voice_type, {})
+    return gender_map.get(language_code) or VOICE_CATALOG.get(language_code, ["simran_en_customer"])
 
 
 class SarvamAPIError(RuntimeError):
