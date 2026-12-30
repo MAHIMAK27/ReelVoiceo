@@ -10,17 +10,13 @@ ReelVoice AI is a Streamlit app that translates an English video script into mul
    ```bash
    pip install -r requirements.txt
    ```
-2. Copy `.env.example` to `.env` and set your Sarvam AI key:
-   ```bash
-   cp .env.example .env
-   ```
-   ```env
-   SARVAM_API_KEY=your_api_key_here
+   
    ```
 3. Run the app:
    ```bash
    streamlit run app.py
    ```
+   https://reelvoiceo-instaa010.streamlit.app/
 
 ## Supported Languages
 
